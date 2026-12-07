@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>One-Step Equation Worksheet Generator</title>
+
+<script src="../externalJS/random number generator.js"></script>
+<script src="../externalJS/shuffle.js"></script>
+
+<script>
+
+// Global Variables
+var factsArray = [];
+var max;
+var min;
+var qty;
+var index;
+
+//--------------------------------------------------
+// main()
+//--------------------------------------------------
+
+function main() {
+
+    document.getElementById("displayDiv").innerHTML = "";
+
+    factsArray = [];
+    index = 0;
+
+    if (!verifyForm()) {
+        return;
+    }
+
+    getMaxAndMin();
+
+    getAddition();
+    getSubtraction();
+    getMultiplication();
+    getDivision();
+
+    factsArray = shuffleArray(factsArray);
+
+    displayProblems();
+
+} // end of main()
+
+
+//--------------------------------------------------
+// verifyForm()
+//--------------------------------------------------
+
+function verifyForm() {
+
+    if (
+        !document.getElementById("addBox").checked &&
+        !document.getElementById("subBox").checked &&
+        !document.getElementById("multBox").checked &&
+        !document.getElementById("divBox").checked
+    ) {
+
+        document.getElementById("errorMsgDiv").style.visibility = "visible";
+        return false;
+
+    }
+
+    document.getElementById("errorMsgDiv").style.visibility = "hidden";
+
+    return true;
+
+} // end of verifyForm()
+
+
+//--------------------------------------------------
+// getMaxAndMin()
+//--------------------------------------------------
+
+function getMaxAndMin() {
+
+    max = Number(document.getElementById("maxQty").value);
+
+    if (document.getElementById("yesRadio").checked) {
+        min = -max;
+    }
+    else {
+        min = 0;
+    }
+
+} // end of getMaxAndMin()
+
+//--------------------------------------------------
+// MathML Helper Functions
+//--------------------------------------------------
+
+function makeMathML(contents) {
+
+    return "<math>" + contents + "</math>";
+
+} // end of makeMathML()
+
+
+function mathVariable(name) {
+
+    return "<mi>" + name + "</mi>";
+
+} // end of mathVariable()
+
+
+function mathNumber(number) {
+
+    if (number < 0) {
+        return "<mo>-</mo><mn>" + Math.abs(number) + "</mn>";
+    }
+
+    return "<mn>" + number + "</mn>";
+
+} // end of mathNumber()
+
+
+function mathOperator(operator) {
+
+    return "<mo>" + operator + "</mo>";
+
+} // end of mathOperator()
+
+
+function mathFraction(top, bottom) {
+
+    var fraction =
+        "<mfrac>" +
+            "<mi>" + top + "</mi>" +
+            "<mn>" + Math.abs(bottom) + "</mn>" +
+        "</mfrac>";
+
+    if (bottom < 0) {
+        return "<mo>-</mo>" + fraction;
+    }
+
+    return fraction;
+
+} // end of mathFraction()
+
+//--------------------------------------------------
+// variableOnLeft()
+//--------------------------------------------------
+
+function variableOnLeft() {
+
+    return (getRandom(0,1)===0);
+
+} // end of variableOnLeft()
+
+
+//--------------------------------------------------
+// displayProblems()
+//--------------------------------------------------
+
+function displayProblems() {
+
+    var html = "";
+
+    var useTables = document.getElementById("guidedTableBox").checked;
+
+    for (var i = 0; i < factsArray.length; i++) {
+
+        if (!useTables) {
+
+            html +=
+                "<div class='problem'>" +
+                (i + 1) +
+                ")&nbsp;&nbsp;&nbsp;" +
+                factsArray[i] +
+                "</div>";
+
+        }
+        else {
+
+            html +=
+
+                "<div class='problem'>" +
+
+                "<b>" + (i + 1) + ")</b>" +
+
+                "<table class='workTable'>" +
+
+                "<tr>" +
+                "<td class='workLabel'>Given equation</td>" +
+                "<td class='workSpace'>" + factsArray[i] + "</td>" +
+                "</tr>" +
+
+                "<tr>" +
+                "<td class='workLabel'>Step</td>" +
+                "<td class='workSpace'>&nbsp;</td>" +
+                "</tr>" +
+
+                "<tr>" +
+                "<td class='workLabel'>Result</td>" +
+                "<td class='workSpace'>&nbsp;</td>" +
+                "</tr>" +
+
+                "<tr>" +
+                "<td class='workLabel'>Check</td>" +
+                "<td class='workSpace'>&nbsp;</td>" +
+                "</tr>" +
+
+                "</table>" +
+
+                "</div>";
+
+        }
+
+    }
+
+    document.getElementById("displayDiv").innerHTML = html;
+
+} // end of displayProblems()
+
+//--------------------------------------------------
+// copyWorksheet()
+//--------------------------------------------------
+
+function copyWorksheet() {
+
+    var range = document.createRange();
+
+    range.selectNodeContents(document.getElementById("displayDiv"));
+
+    var selection = window.getSelection();
+
+    selection.removeAllRanges();
+    selection.addRange(range);
+
+    document.execCommand("copy");
+
+    selection.removeAllRanges();
+
+    alert("Worksheet copied.");
+
+} // end of copyWorksheet()
+
+
+//--------------------------------------------------
+// changeQtyVisibility()
+//--------------------------------------------------
+
+function changeQtyVisibility(operation) {
+
+    var box = document.getElementById(operation + "Box");
+    var span = document.getElementById(operation + "Span");
+
+    if (box.checked) {
+        span.style.visibility = "visible";
+    }
+    else {
+        span.style.visibility = "hidden";
+    }
+
+} // end of changeQtyVisibility()
+
+//--------------------------------------------------
+// getAddition()
+//--------------------------------------------------
+
+function getRandomNonZero(min, max) {
+
+    var number;
+
+    do {
+        number = getRandom(min, max);
+    } while (number === 0);
+
+    return number;
+
+} // end of getRandomNonZero()
+
+//--------------------------------------------------
+// getAddition()
+//--------------------------------------------------
+
+function getAddition() {
+
+    if (!document.getElementById("addBox").checked) {
+        return;
+    }
+
+    qty = Number(document.getElementById("addQty").value);
+
+    for (var i = 0; i < qty; i++) {
+
+        var answer = getRandom(min, max);
+        var number = getRandomNonZero(min, max);
+        var equalsValue = answer + number;
+
+        if (variableOnLeft()) {
+
+            factsArray[index] =
+                makeMathML(
+                    mathVariable("x") +
+                    mathOperator("+") +
+                    mathNumber(number) +
+                    mathOperator("=") +
+                    mathNumber(equalsValue)
+                );
+
+        }
+        else {
+
+            factsArray[index] =
+                makeMathML(
+                    mathNumber(equalsValue) +
+                    mathOperator("=") +
+                    mathVariable("x") +
+                    mathOperator("+") +
+                    mathNumber(number)
+                );
+
+        }
+
+        index++;
+
+    }
+
+} // end of getAddition()
+
+//--------------------------------------------------
+// getSubtraction()
+//--------------------------------------------------
+
+function getSubtraction() {
+
+    if (!document.getElementById("subBox").checked) {
+        return;
+    }
+
+    qty = Number(document.getElementById("subQty").value);
+
+    for (var i = 0; i < qty; i++) {
+
+        var part1 = getRandomNonZero(min, max);
+        var part2 = getRandomNonZero(min, max);
+
+        if (variableOnLeft()) {
+
+            factsArray[index] =
+                makeMathML(
+                    mathVariable("x") +
+                    mathOperator("-") +
+                    mathNumber(part1) +
+                    mathOperator("=") +
+                    mathNumber(part2)
+                );
+
+        }
+        else {
+
+            factsArray[index] =
+                makeMathML(
+                    mathNumber(part2) +
+                    mathOperator("=") +
+                    mathVariable("x") +
+                    mathOperator("-") +
+                    mathNumber(part1)
+                );
+
+        }
+
+        index++;
+
+    }
+
+} // end of getSubtraction()
+
+function getRandomMultiplier(min, max) {
+
+    var number;
+
+    do {
+        number = getRandom(min, max);
+    } while (number === 0 || number === 1);
+
+    return number;
+
+} // end of getRandomMultiplier()
+
+//--------------------------------------------------
+// getMultiplication()
+//--------------------------------------------------
+
+function getMultiplication() {
+
+    if (!document.getElementById("multBox").checked) {
+        return;
+    }
+
+    qty = Number(document.getElementById("multQty").value);
+
+    for (var i = 0; i < qty; i++) {
+
+        var factor1 = getRandomMultiplier(min, max);
+        var factor2 = getRandomMultiplier(min, max);
+
+        var product = factor1 * factor2;
+
+        if (variableOnLeft()) {
+
+            factsArray[index] =
+                makeMathML(
+                    mathNumber(factor1) +
+                    mathVariable("x") +
+                    mathOperator("=") +
+                    mathNumber(product)
+                );
+
+        }
+        else {
+
+            factsArray[index] =
+                makeMathML(
+                    mathNumber(product) +
+                    mathOperator("=") +
+                    mathNumber(factor1) +
+                    mathVariable("x")
+                );
+
+        }
+
+        index++;
+
+    }
+
+} // end of getMultiplication()
+
+function getRandomDivisor(min, max) {
+
+    var number;
+
+    do {
+        number = getRandom(min, max);
+    } while (number === 0 || number === 1);
+
+    return number;
+
+} // end of getRandomDivisor()
+
+//--------------------------------------------------
+// getDivision()
+//--------------------------------------------------
+
+function getDivision() {
+
+    if (!document.getElementById("divBox").checked) {
+        return;
+    }
+
+    qty = Number(document.getElementById("divQty").value);
+
+    for (var i = 0; i < qty; i++) {
+
+        var divisor;
+        var quotient;
+        var dividend;
+
+        divisor = getRandomDivisor(min, max);
+        quotient = getRandom(1, max);
+        dividend = divisor * quotient;
+
+        if (document.getElementById("yesRadio").checked) {
+            if (getRandom(0,1) === 1) quotient *= -1;
+            dividend = divisor * quotient;
+        }
+        if (variableOnLeft()) {
+            factsArray[index] =
+                makeMathML(
+                    mathFraction("x", divisor) +
+                    mathOperator("=") +
+                    mathNumber(quotient)
+                );
+        }
+        else {
+            factsArray[index] =
+                makeMathML(
+                    mathNumber(quotient) +
+                    mathOperator("=") +
+                    mathFraction("x", divisor)
+                );
+        }
+        index++;
+    }
+} // end of getDivision()
+
+</script>
+
+<style>
+
+body{
+    background:black;
+    color:white;
+    font-family:"Times New Roman", Times, serif;
+    font-size:14pt;
+}
+
+h2{
+    margin-bottom:25px;
+}
+
+#optionsDiv{
+    font-size:150%;
+}
+
+input[type=number]{
+    width:70px;
+}
+
+#displayDiv{
+    margin-top:30px;
+    background:white;
+    color:black;
+    padding:20px;
+    border-radius:10px;
+    line-height:2.2;
+}
+
+/* ---------- Word-friendly fraction ---------- */
+
+.fraction{
+    display:inline-table;
+    border-collapse:collapse;
+    vertical-align:middle;
+    margin-left:4px;
+    margin-right:4px;
+}
+
+.fraction td{
+    text-align:center;
+    padding-left:8px;
+    padding-right:8px;
+}
+
+.fraction .top{
+    border-bottom:2px solid black;
+}
+
+.problem{
+    margin-bottom:18px;
+}
+
+#errorMsgDiv{
+    color:red;
+    visibility:hidden;
+}
+
+.workLabel{
+    width:1.37in;
+    font-weight:bold;
+    text-align:center;
+    vertical-align:middle;
+}
+
+.workTable td{
+    border:1px solid black;
+    height:.41in;
+    vertical-align:middle;
+    padding-left:8px;
+    padding-right:8px;
+}
+
+.workLabel{
+    width:1.37in;
+    font-weight:bold;
+}
+
+.workSpace{
+    width:2.12in;
+    text-align:center;
+    vertical-align:middle;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>One-Step Equation Worksheet Generator</h2>
+
+<div id="optionsDiv">
+
+Choose the maximum value used in each equation.<br>
+
+<input
+    type="number"
+    id="maxQty"
+    min="2"
+    max="100"
+    value="10">
+
+<br><br>
+
+Select one or more equation types.<br>
+
+<input
+    type="checkbox"
+    id="addBox"
+    onclick="changeQtyVisibility('add');">
+Addition
+
+<span id="addSpan" style="visibility:hidden">
+
+&nbsp;&nbsp;Qty
+
+<input
+    type="number"
+    id="addQty"
+    min="1"
+    max="100"
+    value="25">
+
+</span>
+
+<br>
+
+<input
+    type="checkbox"
+    id="subBox"
+    onclick="changeQtyVisibility('sub');">
+Subtraction
+
+<span id="subSpan" style="visibility:hidden">
+
+&nbsp;&nbsp;Qty
+
+<input
+    type="number"
+    id="subQty"
+    min="1"
+    max="100"
+    value="25">
+
+</span>
+
+<br>
+
+<input
+    type="checkbox"
+    id="multBox"
+    onclick="changeQtyVisibility('mult');">
+Multiplication
+
+<span id="multSpan" style="visibility:hidden">
+
+&nbsp;&nbsp;Qty
+
+<input
+    type="number"
+    id="multQty"
+    min="1"
+    max="100"
+    value="25">
+
+</span>
+
+<br>
+
+<input
+    type="checkbox"
+    id="divBox"
+    onclick="changeQtyVisibility('div');">
+Division
+
+<span id="divSpan" style="visibility:hidden">
+
+&nbsp;&nbsp;Qty
+
+<input
+    type="number"
+    id="divQty"
+    min="1"
+    max="100"
+    value="25">
+
+</span>
+
+<br><br>
+
+<div id="errorMsgDiv">
+
+Select at least one operation.
+
+</div>
+
+Include negative numbers?<br>
+
+<input
+    type="radio"
+    name="negativeRadio"
+    id="yesRadio">
+
+Yes
+
+<br>
+
+<input
+    type="radio"
+    name="negativeRadio"
+    id="noRadio"
+    checked>
+
+No
+
+<br><br>
+
+<input
+    type="checkbox"
+    id="guidedTableBox">
+
+    Include guided work table
+
+<br><br>
+
+<input
+    type="button"
+    value="Generate Worksheet"
+    onclick="main();">
+
+<input
+    type="button"
+    value="Copy Worksheet"
+    onclick="copyWorksheet();">
+
+</div>
+
+<div id="displayDiv">
+
+</div>
+
+</body>
+
+</html>

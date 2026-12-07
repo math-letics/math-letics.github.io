@@ -137,7 +137,7 @@ function resetPosition() {
 // LOAD PAGE
 function loadPage() {
   document.getElementById('newButton').focus();
-  document.getElementById('xEqualsSpan').style.display = 'none';
+  document.getElementById('variableEqualsSpan').style.display = 'none';
   document.getElementById('answerInput1').style.display='none';
   document.getElementById('checkButton').style.display='none';
   getStats();
@@ -226,7 +226,7 @@ function newProblem() {
 
 // choose which letter to use as a variable
 function getVariable() {
-    var variableArray = ['a', 'b', 'c', 'd', 'f', 'g', 'h', 'k', 'm', 'n', 'p', 'q', 'r', 'u', 'v', 'w', 'x', 'y', 'z'];
+    var variableArray = ['a', 'b', 'c', 'd', 'f', 'g', 'h', 'k', 'm', 'n', 'p', 'r', 'u', 'v', 'w', 'x', 'y', 'z'];
     temp1 = getRandom(0, variableArray.length-1);
     variable = variableArray[temp1];
 } // end of getVariable()
